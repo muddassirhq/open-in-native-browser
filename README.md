@@ -112,7 +112,9 @@ OpenInNativeBrowser.getEscapeUrl(env, url?, options?) // → string | null
 
 | Option | Default | Description |
 |---|---|---|
-| `message` | `"{app} is limiting this page…"` | Banner text; `{app}` becomes the app name |
+| `title` | `"You're viewing this in {app}"` | Bold first line; `''` hides it |
+| `message` | `"Open it in your browser for the full experience."` | Banner text; `{app}` becomes the app name |
+| `theme` | `'auto'` | `'auto'` follows the phone's light/dark setting, or force `'light'` / `'dark'` |
 | `noEscapeMessage` | WeChat-style instructions | Text when no handoff exists |
 | `ctaLabel` / `copyLabel` / `copiedLabel` | `"Open"` / `"Copy link"` / `"Copied ✓"` | Button labels |
 | `showCopy` | `true` | Show the Copy link button |

@@ -21,8 +21,12 @@ export interface Environment {
 }
 
 export interface Options {
+  /** Bold first line of the banner; '' hides it. `{app}` is replaced with the app name. */
+  title?: string;
   /** Banner text. `{app}` is replaced with the app name. */
   message?: string;
+  /** Banner colours: 'auto' follows the phone's light/dark setting. Default 'auto'. */
+  theme?: 'auto' | 'light' | 'dark';
   /** Banner text when no handoff exists (e.g. WeChat). */
   noEscapeMessage?: string;
   ctaLabel?: string;

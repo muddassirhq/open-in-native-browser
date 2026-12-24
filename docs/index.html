@@ -1,113 +1,217 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>open-in-native-browser — live demo</title>
-
-  <!-- Loads the published package straight from a CDN. Swap for your own
-       /node_modules copy if you're testing an unpublished/local change. -->
-  <script src="https://unpkg.com/open-in-native-browser/dist/auto.global.js"></script>
-
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 640px;
-      margin: 40px auto;
-      padding: 0 20px;
-      line-height: 1.5;
-      color: #111318;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>open-in-native-browser — escape in-app browsers</title>
+<meta name="description" content="Links shared on Instagram, LinkedIn, TikTok and other apps open in people's real browser, not inside the app.">
+<!-- Auto-inits: open this page inside Instagram, LinkedIn etc. to see it act. -->
+<script src="https://unpkg.com/open-in-native-browser@2/dist/auto.global.js"></script>
+<style>
+  :root {
+    --bg: #fafafa; --card: #ffffff; --text: #16181d; --muted: #565d6a; --line: #e3e5ea;
+    --code: #f1f3f6; --accent: #2563eb; --on-accent: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1014; --card: #171a21; --text: #eceef2; --muted: #a4abb8; --line: #2a2f39;
+      --code: #0f1217; --accent: #60a5fa; --on-accent: #0b1220;
     }
-    h1 { font-size: 1.4rem; }
-    code {
-      background: #f2f2f2;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-    .status {
-      margin-top: 24px;
-      padding: 16px;
-      border-radius: 10px;
-      border: 1px solid #ddd;
-      background: #fafafa;
-    }
-    .status dt { font-weight: 600; }
-    .status dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
-    .pill {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.85em;
-      font-weight: 600;
-    }
-    .pill--yes { background: #dff5e1; color: #146c2e; }
-    .pill--no { background: #f1f1f1; color: #666; }
-    .steps { background: #fff8e6; border: 1px solid #f1dca4; border-radius: 10px; padding: 16px; }
-    a.button {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 10px 16px;
-      background: #111318;
-      color: #fff;
-      border-radius: 999px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-  </style>
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.55;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main, footer { max-width: 752px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: clamp(1.6rem, 7.4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 14px; overflow-wrap: anywhere; }
+  h2 { font-size: 1.15rem; margin: 0 0 14px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); }
+  header { padding: 48px 0 32px; }
+  .lead { font-size: 1.12rem; color: var(--muted); max-width: 34em; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 16px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);
+    font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .badges li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: .84rem; color: var(--muted); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  dl { margin: 0 0 16px; }
+  dl > div { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); font-size: .86rem; }
+  dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  dd.ua { font: .8rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 400; word-break: break-word; }
+  @media (min-width: 600px) {
+    dl > div { grid-template-columns: 150px 1fr; gap: 16px; align-items: baseline; }
+    section { padding: 28px; }
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; table-layout: fixed; }
+  th, td { text-align: left; padding: 10px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { width: 34%; padding-left: 0; }
+  thead th { color: var(--muted); font-weight: 600; }
+  tbody th { font-weight: 600; }
+  .note { font-size: .86rem; color: var(--muted); margin: 14px 0 0; }
+  .code { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 20px; }
+  .code:last-child { margin-bottom: 0; }
+  pre {
+    align-self: stretch; margin: 0; padding: 14px; background: var(--code); border: 1px solid var(--line); border-radius: 12px;
+    font: .82rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+  }
+  footer { padding-top: 16px; padding-bottom: 40px; color: var(--muted); font-size: .9rem; text-align: center; }
+  footer a { display: inline-block; padding: 12px 6px; }
+</style>
 </head>
 <body>
-  <h1>open-in-native-browser — live demo</h1>
-  <p>
-    This page loads the library automatically (see <code>&lt;head&gt;</code>
-    source). If you're viewing it in a regular mobile or desktop browser,
-    nothing extra happens — that's correct behavior.
-  </p>
+<main>
+  <header>
+    <h1>open-in-native-browser</h1>
+    <p class="lead">Links shared on Instagram, LinkedIn, TikTok and other apps open in people's real browser — not inside the app.</p>
+    <div class="row">
+      <a class="btn primary" href="https://github.com/muddassirhq/open-in-native-browser">GitHub</a>
+      <a class="btn" href="https://www.npmjs.com/package/open-in-native-browser">npm</a>
+    </div>
+    <ul class="badges"><li>14 apps</li><li>Zero dependencies</li><li>MIT</li></ul>
+  </header>
 
-  <div class="steps">
-    <strong>To actually see it work:</strong> this only does anything inside
-    Instagram's or Facebook's in-app browser. Share this page's URL in an
-    Instagram bio link, story, or DM to yourself, then tap it from inside
-    the Instagram app. You should see either an automatic handoff to Safari/
-    Chrome, or the fallback banner with a manual "Open" button.
-  </div>
-
-  <div class="status" id="status">
-    <dl id="status-list">
-      <dt>Loading…</dt><dd></dd>
+  <section aria-labelledby="live-h">
+    <h2 id="live-h">What this browser is</h2>
+    <dl id="live">
+      <div><dt>In-app browser</dt><dd id="v-app">Checking…</dd></div>
+      <div><dt>Platform</dt><dd id="v-platform">—</dd></div>
+      <div><dt>Escape method</dt><dd id="v-method">—</dd></div>
+      <div><dt>User agent</dt><dd class="ua" id="v-ua">—</dd></div>
     </dl>
-  </div>
+    <button type="button" class="btn" id="preview">Preview the banner</button>
+  </section>
 
-  <p style="margin-top:24px;">
-    <a class="button" id="force-banner">Force-show the banner (for testing)</a>
-  </p>
-  <p style="font-size:0.9em;color:#666;">
-    This button calls <code>init({ forceShow: true, autoBreakout: false })</code>
-    directly so you can preview the banner's look on any device, even outside
-    an in-app browser — it does not simulate a real in-app browser detection.
-  </p>
+  <section aria-labelledby="test-h">
+    <h2 id="test-h">How to test</h2>
+    <p style="margin:0">Send this page's link in a DM to yourself on Instagram, LinkedIn or another app, then tap it inside the app.</p>
+  </section>
 
-  <script>
-    function renderStatus() {
-      var env = window.OpenInNativeBrowser.detectEnvironment();
-      var list = document.getElementById('status-list');
-      function pill(val) {
-        return '<span class="pill ' + (val ? 'pill--yes' : 'pill--no') + '">' + (val ? 'yes' : 'no') + '</span>';
+  <section aria-labelledby="apps-h">
+    <h2 id="apps-h">Supported apps</h2>
+    <table>
+      <thead><tr><th scope="col">App</th><th scope="col">iPhone</th><th scope="col">Android</th></tr></thead>
+      <tbody id="apps"></tbody>
+    </table>
+    <p class="note">LinkedIn and X on Android usually open links in Chrome already, so nothing is needed there.</p>
+  </section>
+
+  <section aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <p>Script tag, as early as possible in <code>&lt;head&gt;</code>:</p>
+    <div class="code">
+      <pre><code>&lt;script src="https://unpkg.com/open-in-native-browser@2/dist/auto.global.js"&gt;&lt;/script&gt;</code></pre>
+      <button type="button" class="btn copy" aria-live="polite">Copy</button>
+    </div>
+    <p>Or with npm:</p>
+    <div class="code">
+      <pre><code>npm install open-in-native-browser</code></pre>
+      <button type="button" class="btn copy" aria-live="polite">Copy</button>
+    </div>
+    <div class="code">
+      <pre><code>import { init } from 'open-in-native-browser';
+init();</code></pre>
+      <button type="button" class="btn copy" aria-live="polite">Copy</button>
+    </div>
+  </section>
+</main>
+<footer>MIT © 2026 muddassirhq · <a href="https://github.com/muddassirhq/open-in-native-browser">GitHub</a></footer>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+
+  // App, iPhone, Android
+  var A = 'Automatic', T = 'Banner tap', C = 'Copy link';
+  var APPS = [
+    ['Instagram', A, A], ['Threads', A, A], ['WhatsApp', A, A], ['Telegram', A, A], ['LINE', A, A],
+    ['Facebook', T, A], ['Messenger', T, A], ['LinkedIn', T, A], ['TikTok', T, A], ['Snapchat', T, A],
+    ['X', T, A], ['Pinterest', T, A], ['Reddit', T, A], ['WeChat', C, C]
+  ];
+  $('apps').innerHTML = APPS.map(function (a) {
+    return '<tr><th scope="row">' + a[0] + '</th><td>' + a[1] + '</td><td>' + a[2] + '</td></tr>';
+  }).join('');
+
+  var lib = window.OpenInNativeBrowser;
+  var preview = $('preview');
+  $('v-ua').textContent = navigator.userAgent;
+
+  if (lib) {
+    var env = lib.detectEnvironment();
+    var methods = {
+      'x-safari': 'Safari handoff (tap)',
+      'intent': 'Android handoff to Chrome',
+      'line': 'LINE external browser'
+    };
+    var s = env._strategy;
+    var method = !s ? 'Instructions + copy link'
+      : s.indexOf('extbrowser') === 0 ? 'Automatic handoff'
+      : methods[s] || s;
+    // Some apps hand off through Safari without a tap.
+    if (s === 'x-safari' && env._autoIOS) method = 'Safari handoff (automatic)';
+    if (!env.isInApp) method = 'None needed';
+    else if (!lib.getEscapeUrl(env)) method = 'Instructions + copy link';
+
+    $('v-app').textContent = env.isInApp ? 'Yes — ' + env.appName : 'No';
+    $('v-platform').textContent = env.isIOS ? 'iOS' : env.isAndroid ? 'Android' : 'Desktop or other';
+    $('v-method').textContent = method;
+
+    preview.addEventListener('click', function () {
+      var old = $('oinb-banner');
+      if (old) old.remove();
+      lib.init({ forceShow: true, autoBreakout: false });
+      // init() only shows the banner inside a detected app; elsewhere, pretend to be Instagram.
+      if (!lib.detectEnvironment().isInApp) {
+        lib.init({
+          forceShow: true, autoBreakout: false,
+          userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Instagram 400.0'
+        });
       }
-      list.innerHTML =
-        '<dt>In Instagram/Facebook in-app browser</dt><dd>' + pill(env.isInApp) + '</dd>' +
-        '<dt>Instagram</dt><dd>' + pill(env.isInstagram) + '</dd>' +
-        '<dt>Facebook</dt><dd>' + pill(env.isFacebook) + '</dd>' +
-        '<dt>iOS</dt><dd>' + pill(env.isIOS) + '</dd>' +
-        '<dt>Android</dt><dd>' + pill(env.isAndroid) + '</dd>' +
-        '<dt>User-Agent</dt><dd style="word-break:break-all;font-size:0.85em;">' + env.ua + '</dd>';
-    }
-    renderStatus();
-
-    document.getElementById('force-banner').addEventListener('click', function (e) {
-      e.preventDefault();
-      window.OpenInNativeBrowser.init({ forceShow: true, autoBreakout: false });
     });
-  </script>
+  } else {
+    $('v-app').textContent = 'Unknown — the library did not load';
+    preview.disabled = true;
+  }
+
+  function copyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.parentNode.querySelector('code').textContent;
+      function done(ok) {
+        btn.textContent = ok ? 'Copied ✓' : 'Select and copy';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyFallback(text)); });
+      } else {
+        done(copyFallback(text));
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>

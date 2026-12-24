@@ -53,35 +53,52 @@ var GENERIC = { key: 'webview', name: 'this app', ios: 'x-safari', android: 'int
 // Every rule is scoped to #oinb-banner and starts with a reset, so host-page
 // CSS (e.g. `button{display:block;width:100%}`) can't squash the banner.
 var B = '#' + BANNER_ID;
+var LIGHT_VARS = '--oinb-bg:#fff;--oinb-fg:#111318;--oinb-muted:#5f6368;--oinb-cta-bg:#111318;' +
+  '--oinb-cta-fg:#fff;--oinb-soft:rgba(17,19,24,.07);--oinb-border:rgba(17,19,24,.12);';
 var BANNER_CSS = [
   B + '.oinb-banner{',
-  'position:fixed;top:-160px;left:12px;right:12px;z-index:2147483647;',
-  'display:flex;align-items:center;gap:10px;padding:12px 14px;',
-  'margin:env(safe-area-inset-top) 0 0;width:auto;height:auto;max-width:none;',
-  'background:#111318;color:#fff;border-radius:14px;',
-  'box-shadow:0 8px 24px rgba(0,0,0,.25);',
+  '--oinb-bg:#111318;--oinb-fg:#fff;--oinb-muted:#a8adb4;--oinb-cta-bg:#fff;--oinb-cta-fg:#111318;',
+  '--oinb-soft:rgba(255,255,255,.12);--oinb-border:rgba(255,255,255,.08);',
+  'position:fixed;top:-220px;left:12px;right:12px;z-index:2147483647;',
+  'display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:12px;align-items:start;',
+  'padding:14px;margin:env(safe-area-inset-top) 0 0;width:auto;height:auto;max-width:none;',
+  'background:var(--oinb-bg);color:var(--oinb-fg);border:1px solid var(--oinb-border);border-radius:16px;',
+  'box-shadow:0 10px 30px rgba(0,0,0,.18);',
   'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;',
   'font-size:14px;line-height:1.4;text-align:left;transition:top .35s ease;box-sizing:border-box;',
   '}',
+  B + '.oinb-banner--light{' + LIGHT_VARS + '}',
+  '@media (prefers-color-scheme:light){' + B + '.oinb-banner--auto{' + LIGHT_VARS + '}}',
   B + '.oinb-banner--visible{top:12px;}',
   B + ' *{box-sizing:border-box;margin:0;float:none;position:static;width:auto;height:auto;',
   'min-width:0;min-height:0;max-width:none;text-transform:none;letter-spacing:normal;text-shadow:none;}',
-  B + ' .oinb-banner__text{display:block;flex:1;min-width:0;overflow-wrap:anywhere;}',
-  B + ' .oinb-banner__actions{display:flex;gap:6px;flex-shrink:0;}',
-  B + ' .oinb-banner__cta,' + B + ' .oinb-banner__copy{display:inline-block;font:inherit;font-weight:600;',
-  'padding:8px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;cursor:pointer;border:0;}',
-  B + ' .oinb-banner__cta{background:#fff;color:#111318;}',
-  B + ' .oinb-banner__copy{background:rgba(255,255,255,.14);color:#fff;}',
-  B + ' .oinb-banner__close{display:inline-block;background:transparent;border:none;color:#9aa0a6;font-size:20px;',
-  'cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0;}',
-  '@media (max-width:420px){' + B + '.oinb-banner{flex-wrap:wrap;}',
-  B + ' .oinb-banner__text{flex-basis:calc(100% - 30px);}' + B + ' .oinb-banner__actions{margin-left:auto;}}',
-  '@media (min-width:640px){' + B + '.oinb-banner{left:auto;right:20px;max-width:460px;}}'
+  B + ' .oinb-banner__icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;',
+  'border-radius:10px;background:var(--oinb-soft);color:var(--oinb-fg);}',
+  B + ' .oinb-banner__icon svg{display:block;width:20px;height:20px;}',
+  B + ' .oinb-banner__text{display:block;min-width:0;overflow-wrap:anywhere;}',
+  B + ' .oinb-banner__title{display:block;font-weight:600;}',
+  B + ' .oinb-banner__msg{display:block;color:var(--oinb-muted);margin-top:2px;}',
+  B + ' .oinb-banner__actions{grid-column:1 / -1;display:flex;gap:8px;}',
+  B + ' .oinb-banner__cta,' + B + ' .oinb-banner__copy{flex:1;display:inline-flex;align-items:center;justify-content:center;',
+  'min-height:40px;padding:8px 14px;border-radius:999px;border:0;font:inherit;font-weight:600;',
+  'text-decoration:none;white-space:nowrap;cursor:pointer;}',
+  B + ' .oinb-banner__cta{background:var(--oinb-cta-bg);color:var(--oinb-cta-fg);}',
+  B + ' .oinb-banner__copy{background:var(--oinb-soft);color:var(--oinb-fg);}',
+  B + ' .oinb-banner__close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;',
+  'margin:-6px -6px 0 0;padding:0;border:0;border-radius:999px;background:transparent;color:var(--oinb-muted);',
+  'font-size:20px;line-height:1;cursor:pointer;}',
+  '@media (min-width:640px){' + B + '.oinb-banner{left:auto;right:20px;max-width:420px;}}'
 ].join('');
 
+var ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+  'stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/>' +
+  '<path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
+
 var DEFAULTS = {
-  message: '{app} is limiting this page. For the best experience, open it in your browser.',
-  noEscapeMessage: "{app} can't hand this page to your browser. Tap ··· then “Open in browser”, or copy the link.",
+  title: "You're viewing this in {app}",
+  message: 'Open it in your browser for the full experience.',
+  noEscapeMessage: 'Tap ··· then “Open in browser”, or copy the link.',
+  theme: 'auto',       // 'auto' (follows the phone's light/dark setting) | 'light' | 'dark'
   ctaLabel: 'Open',
   copyLabel: 'Copy link',
   copiedLabel: 'Copied ✓',
@@ -254,13 +271,27 @@ function showBanner(options, env, currentUrl) {
 
   var banner = document.createElement('div');
   banner.id = BANNER_ID;
-  banner.className = 'oinb-banner';
+  var theme = options.theme === 'light' || options.theme === 'dark' ? options.theme : 'auto';
+  banner.className = 'oinb-banner oinb-banner--' + theme;
   banner.setAttribute('role', 'status');
   banner.setAttribute('data-app', env.app || '');
 
+  var icon = document.createElement('span');
+  icon.className = 'oinb-banner__icon';
+  icon.innerHTML = ICON_SVG;
+
   var text = document.createElement('span');
   text.className = 'oinb-banner__text';
-  text.textContent = fmt(escapeUrl ? options.message : options.noEscapeMessage, env);
+  if (options.title) {
+    var title = document.createElement('span');
+    title.className = 'oinb-banner__title';
+    title.textContent = fmt(options.title, env);
+    text.appendChild(title);
+  }
+  var msg = document.createElement('span');
+  msg.className = 'oinb-banner__msg';
+  msg.textContent = fmt(escapeUrl ? options.message : options.noEscapeMessage, env);
+  text.appendChild(msg);
 
   var actions = document.createElement('div');
   actions.className = 'oinb-banner__actions';
@@ -298,9 +329,10 @@ function showBanner(options, env, currentUrl) {
     sessionSet(DISMISS_KEY, '1');
   });
 
+  banner.appendChild(icon);
   banner.appendChild(text);
-  banner.appendChild(actions);
   banner.appendChild(close);
+  banner.appendChild(actions);
   document.body.appendChild(banner);
 
   requestAnimationFrame(function () { banner.classList.add('oinb-banner--visible'); });
